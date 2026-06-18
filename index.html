@@ -328,7 +328,7 @@ button.cta:active{transform:scale(.97)}
             </button>
             <button class="family-row" data-family="connection" onclick="selectFamily('connection')">
               <div class="family-icon">CO</div>
-              <div><div class="family-name">Connection</div><div class="family-copy">One thing I survived today, same-sky photo</div></div>
+              <div><div class="family-name">Connection</div><div class="family-copy">One thing I survived today, same-sky video</div></div>
             </button>
             <button class="family-row" data-family="outside" onclick="selectFamily('outside')">
               <div class="family-icon">OU</div>
@@ -695,7 +695,7 @@ button.cta:active{transform:scale(.97)}
     <div class="ann-tag">03 · Configure</div>
     <h2 class="ann-title">Build the challenge.</h2>
     <p class="ann-body">After picking the family, the user sets the <strong>action</strong>, the <strong>partner</strong>, the <strong>duration</strong>, and the <strong>proof type</strong>.</p>
-    <p class="ann-body">Proofs aren't limited to photos — voice notes, dual-camera, check-ins, short video. Daily ritual, format flexibility.</p>
+    <p class="ann-body">Proofs stay native to the moment — voice notes, dual-camera, check-ins, short video. Daily ritual, format flexibility.</p>
   </div>
 
   <div class="annotation" data-for="imessage">
@@ -767,27 +767,27 @@ const FAMILIES = {
     actions:['10-minute walk','Stretch','Take the stairs'], selected:0,
     microcopy:'Move a little. Share the moment.',
     days:7,
-    proof:['Dual-camera','Photo','Check-in'], proofSel:0},
+    proof:['Dual-camera','Video','Check-in'], proofSel:0},
   mood: {label:'Mood', accent:'#7897b8',
     actions:['Mood word','One-sentence check-in','Before / after walk'], selected:1,
     microcopy:'Name the feeling. Keep it simple.',
     days:5,
-    proof:['Photo','Voice note','Check-in'], proofSel:1},
+    proof:['Video','Voice note','Check-in'], proofSel:1},
   care: {label:'Care', accent:'#6fb07f',
     actions:['Drink water today','Real meal','Clean one corner'], selected:0,
     microcopy:'Small care counts too.',
     days:3,
-    proof:['Photo','Voice note','Check-in'], proofSel:0},
+    proof:['Video','Voice note','Check-in'], proofSel:0},
   connection: {label:'Connection', accent:'#f2c94c',
-    actions:['Same-sky photo','One thing I survived today','Proof-of-life'], selected:0,
+    actions:['Same-sky video','One thing I survived today','Proof-of-life'], selected:0,
     microcopy:'Show up for someone close.',
     days:7,
-    proof:['Photo','Dual-camera','Voice note'], proofSel:0},
+    proof:['Video','Dual-camera','Voice note'], proofSel:0},
   outside: {label:'Outside', accent:'#7a9b72',
     actions:['Touch grass','Sit outside','Notice one beautiful thing'], selected:2,
     microcopy:'Notice one real thing.',
     days:1,
-    proof:['Photo','Short video','Check-in'], proofSel:0},
+    proof:['Video','Short video','Check-in'], proofSel:0},
 };
 
 const RHYTHM_MAX = 365;
