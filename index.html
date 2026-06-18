@@ -23,8 +23,8 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#0a0a0a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;color:#fff;overflow:hidden}
 button{font-family:inherit;cursor:pointer}
-.stage{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;padding:20px}
-.phone{position:relative;width:420px;height:880px;border-radius:54px;background:#171717;padding:14px;box-shadow:0 40px 110px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06);flex-shrink:0;transform-origin:center}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;padding:20px}
+.phone{position:relative;width:420px;height:880px;border-radius:54px;background:#171717;padding:14px;box-shadow:0 40px 110px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06);flex-shrink:0;transform-origin:center;transition:transform .55s cubic-bezier(.32,.72,0,1)}
 .phone-inner{width:100%;height:100%;border-radius:42px;overflow:hidden;background:#000;position:relative}
 @media (max-height:920px){.phone{transform:scale(calc(min(100vh - 60px, 920px)/920))}}
 @media (min-height:1100px) and (min-width:600px){.phone{width:480px;height:1000px}}
@@ -35,6 +35,36 @@ button{font-family:inherit;cursor:pointer}
 }
 .screen{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s ease;background:#000;display:flex;flex-direction:column;color:#fff;overflow:hidden}
 .screen.active{opacity:1;pointer-events:auto}
+
+/* INTRO */
+.intro-title-panel{position:fixed;left:clamp(34px,7vw,112px);top:50%;width:330px;z-index:28;opacity:0;pointer-events:none;transform:translateY(-50%);transition:opacity .42s ease,transform .55s cubic-bezier(.32,.72,0,1)}
+.intro-kicker{font-family:'SF Mono','Menlo',ui-monospace,monospace;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:rgba(255,236,0,.78);margin-bottom:14px}
+.intro-title-panel h1{font-size:68px;line-height:.94;font-weight:950;color:#fff;margin:0}
+.intro-start{position:fixed;right:clamp(34px,8vw,124px);top:50%;z-index:28;opacity:0;pointer-events:none;transform:translateY(-50%);border:1px solid rgba(255,255,255,.2);border-radius:999px;background:#fff;color:#000;padding:13px 20px;font-size:13px;font-weight:850;box-shadow:0 18px 44px rgba(0,0,0,.28);transition:opacity .42s ease,transform .55s cubic-bezier(.32,.72,0,1),background .16s ease}
+.intro-start:hover{background:var(--yellow)}
+body.intro-mode .intro-title-panel,
+body.intro-mode .intro-start{opacity:1;pointer-events:auto}
+body.intro-exiting .intro-title-panel,
+body.intro-exiting .intro-start{opacity:0;transform:translate(-96px,-50%)}
+body.intro-exiting .intro-start{pointer-events:none}
+body.intro-mode .annotation-wrap,
+body.intro-mode .reset-btn{opacity:0;pointer-events:none}
+body.intro-mode .hint-overlay{display:none}
+.intro-preview-deck{position:absolute;inset:0;background:#000;overflow:hidden}
+.intro-slide{opacity:0!important;pointer-events:none!important;transition:opacity .28s ease!important}
+.intro-slide.intro-slide-active{opacity:1!important}
+.intro-slide button,
+.intro-slide a,
+.intro-slide input,
+.intro-slide [role="button"]{pointer-events:none!important}
+@media (max-width:1100px){
+  body.intro-mode .phone{transform:scale(.72)!important}
+  .intro-title-panel{left:50%;top:42px;width:360px;max-width:calc(100vw - 48px);text-align:center;transform:translateX(-50%)}
+  .intro-title-panel h1{font-size:48px;line-height:.96}
+  .intro-start{left:50%;right:auto;top:auto;bottom:32px;transform:translateX(-50%);white-space:nowrap}
+  body.intro-exiting .intro-title-panel{transform:translate(-50%,-82px)}
+  body.intro-exiting .intro-start{transform:translate(-50%,76px)}
+}
 .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:94px;height:26px;border-radius:0 0 15px 15px;background:#000;z-index:5}
 .status-bar{height:36px;padding:6px 22px 0;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#fff}
 .app-top{height:50px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--phone-line);font-size:15px;font-weight:800;color:#fff}
@@ -293,8 +323,18 @@ button.cta:active{transform:scale(.97)}
 <body>
 <button class="reset-btn" onclick="goTo('empty')">↻ restart</button>
 <div class="stage">
+  <div class="intro-title-panel" aria-hidden="true">
+    <div class="intro-kicker">00 · Prototype</div>
+    <h1>Real Life<br>Challenges</h1>
+  </div>
+  <button class="intro-start" onclick="startPrototype()">Start the prototype</button>
   <div class="phone">
     <div class="phone-inner">
+
+      <!-- ============ SCREEN: INTRO PREVIEW ============ -->
+      <section class="screen" data-screen="intro-preview">
+        <div id="intro-preview-deck" class="intro-preview-deck" aria-hidden="true"></div>
+      </section>
 
       <!-- ============ SCREEN: EMPTY ============ -->
       <section class="screen" data-screen="empty">
@@ -798,10 +838,12 @@ const FAMILIES = {
 
 const RHYTHM_MAX = 365;
 const RHYTHM_MIN = 1;
+const INTRO_PREVIEW_SCREENS = ['vault','capture-day3','challenge-types','setup','celebration'];
 
 const state = { selectedFamily: 'care' };
 
 const _timers = [];
+let _introPreviewTimer = null;
 function _clearTimers(){ while(_timers.length) clearTimeout(_timers.pop()); }
 function _later(fn, ms){ _timers.push(setTimeout(fn, ms)); }
 
@@ -916,6 +958,68 @@ function initCelebration(){
     el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
     layer.appendChild(el);
   }
+}
+
+function sanitizeIntroSlide(slide){
+  slide.classList.remove('active');
+  slide.classList.add('intro-slide');
+  slide.removeAttribute('data-screen');
+  slide.setAttribute('aria-hidden','true');
+  slide.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  slide.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
+  slide.querySelectorAll('button,a,input').forEach(el => {
+    el.setAttribute('tabindex','-1');
+    el.setAttribute('aria-disabled','true');
+  });
+}
+
+function buildIntroPreview(){
+  const deck = document.getElementById('intro-preview-deck');
+  if (!deck || deck.children.length) return;
+  INTRO_PREVIEW_SCREENS.forEach(name => {
+    const source = document.querySelector('.phone-inner > .screen[data-screen="'+name+'"]');
+    if (!source) return;
+    const slide = source.cloneNode(true);
+    sanitizeIntroSlide(slide);
+    deck.appendChild(slide);
+  });
+}
+
+function showIntroPreview(index){
+  const slides = document.querySelectorAll('#intro-preview-deck .intro-slide');
+  if (!slides.length) return;
+  slides.forEach((slide, i) => {
+    slide.classList.toggle('intro-slide-active', i === index % slides.length);
+  });
+}
+
+function startIntroPreview(){
+  stopIntroPreview();
+  const slides = document.querySelectorAll('#intro-preview-deck .intro-slide');
+  if (!slides.length) return;
+  let index = 0;
+  showIntroPreview(index);
+  _introPreviewTimer = setInterval(() => {
+    index = (index + 1) % slides.length;
+    showIntroPreview(index);
+  }, 1000);
+}
+
+function stopIntroPreview(){
+  if (_introPreviewTimer){
+    clearInterval(_introPreviewTimer);
+    _introPreviewTimer = null;
+  }
+}
+
+function startPrototype(){
+  if (document.body.classList.contains('intro-exiting')) return;
+  document.body.classList.add('intro-exiting');
+  stopIntroPreview();
+  _later(() => {
+    document.body.classList.remove('intro-mode','intro-exiting');
+    goTo('empty');
+  }, 560);
 }
 
 function selectFamily(key){
@@ -1037,7 +1141,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initRhythmDrag();
   selectFamily('care');
   renderSetup();
-  goTo('empty');
+  buildIntroPreview();
+  document.body.classList.add('intro-mode');
+  goTo('intro-preview');
+  startIntroPreview();
 });
 </script>
 </body>
