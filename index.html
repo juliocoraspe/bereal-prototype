@@ -1046,6 +1046,12 @@ function selectFamily(key){
 }
 
 function continueToSetup(){
+  // The setup screen is Care-specific; other families join the shared flow
+  // at the next step (the iMessage invite).
+  if (state.selectedFamily !== 'care') {
+    goTo('imessage');
+    return;
+  }
   renderSetup();
   goTo('setup');
 }
