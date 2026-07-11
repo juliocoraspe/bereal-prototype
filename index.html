@@ -274,6 +274,22 @@ button.cta:active{transform:scale(.97)}
 .ann-links a:hover{color:rgba(255,236,0,.9);border-bottom-color:rgba(255,236,0,.45)}
 @media (max-width:1100px){.annotation-wrap{display:none}}
 
+/* brand mark — blurred wordmark (name shape visible, unreadable) */
+.brand-mark{background:#000!important;color:#fff!important;font-weight:800!important;letter-spacing:0!important;filter:blur(3px)}
+.link-icon.brand-mark,.push-icon.brand-mark{font-size:9px!important}
+.widget-icon-pill.brand-mark{font-size:5.5px!important;filter:blur(2.5px)}
+.brand-blur{filter:blur(3.5px)}
+
+/* embed mode (?embed=1) — phone only, for portfolio iframes */
+body.embed-mode .reset-btn,
+body.embed-mode .hint-overlay,
+body.embed-mode .annotation-wrap,
+body.embed-mode .intro-kicker,
+body.embed-mode .intro-title-panel,
+body.embed-mode .intro-start{display:none!important}
+body.embed-mode .stage{padding:0}
+body.embed-mode .phone{width:100vw;height:100vh;border-radius:0;padding:0;box-shadow:none;background:#000;transform:none!important}
+
 /* small helpers */
 .row-flex{display:flex;align-items:center;gap:10px}
 
@@ -459,13 +475,13 @@ button.cta:active{transform:scale(.97)}
             <div id="imessage-bubble-text" class="imessage-bubble delayed">I started a Real-Life Challenge with you. Drink water today. Small challenge, no score.</div>
             <button id="imessage-link-card" class="imessage-link-card delayed" onclick="tapLink()">
               <div class="link-top">
-                <div class="link-icon">BR</div>
+                <div class="link-icon brand-mark">BeReal.</div>
                 <div>
                   <div class="link-title">Accept Maya's challenge</div>
-                  <div class="link-url">bere.al/challenges/maya-water</div>
+                  <div class="link-url"><span class="brand-blur">bere.al</span>/challenges/maya-water</div>
                 </div>
               </div>
-              <div class="link-copy">Open BeReal and start Day 1 now.</div>
+              <div class="link-copy">Open <span class="brand-blur">BeReal</span> and start Day 1 now.</div>
             </button>
             <div id="imessage-tap-hint" class="tap-hint delayed">tap the link to open ↑</div>
           </div>
@@ -577,9 +593,9 @@ button.cta:active{transform:scale(.97)}
           <div class="lock-date">Thursday, June 18</div>
           <div class="lock-time">2:14</div>
           <button id="lock-push-note" class="push-note delayed" onclick="goTo('capture-day3')">
-            <div class="push-icon">BR</div>
+            <div class="push-icon brand-mark">BeReal.</div>
             <div class="push-content">
-              <div class="push-header">BeReal · Real-Life Challenges</div>
+              <div class="push-header"><span class="brand-blur">BeReal</span> · Real-Life Challenges</div>
               <div class="push-body-strong">Maya drank her water. you up? 👀</div>
               <div class="push-body">Day 3 of 3 — Water Challenge. one last sip to make it real.</div>
             </div>
@@ -588,7 +604,7 @@ button.cta:active{transform:scale(.97)}
             <img class="lock-widget-img" data-img="mayaOfficeWater" alt="">
             <div class="lock-widget-overlay">
               <div class="lock-widget-top">
-                <div class="widget-icon-pill">BR</div>
+                <div class="widget-icon-pill brand-mark">BeReal.</div>
                 <div class="widget-app-name">Real-Life</div>
               </div>
               <div class="lock-widget-bottom">
@@ -1142,9 +1158,14 @@ document.addEventListener('DOMContentLoaded', () => {
   selectFamily('care');
   renderSetup();
   buildIntroPreview();
-  document.body.classList.add('intro-mode');
-  goTo('intro-preview');
-  startIntroPreview();
+  if (new URLSearchParams(location.search).has('embed')) {
+    document.body.classList.add('embed-mode');
+    goTo('empty');
+  } else {
+    document.body.classList.add('intro-mode');
+    goTo('intro-preview');
+    startIntroPreview();
+  }
 });
 </script>
 </body>
